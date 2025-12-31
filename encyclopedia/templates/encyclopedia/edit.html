@@ -1,12 +1,15 @@
  {% extends "encyclopedia/layout.html" %}
 
 {% block body %}
-  <h1>Edit Entry: {{ title }}</h1>
+  <h1>Edit Page: {{ title }}</h1>
 
+  <p> Update the content below. Use Markdown formatting.
+     When you save, the existing page will be replaced with your changes.
+  </p>
+  
   <form action="{% url 'edit' title %}" method="post">
     {% csrf_token %}
     <textarea name="content" rows="20" cols="80">{{ content }}</textarea><br>
     <button type="submit">Save Changes</button>
   </form>
 {% endblock %}
-

@@ -1,69 +1,80 @@
-from django.http import HttpResponse
-from django.shortcuts import render
 from . import util
+import random 
+from django.shortcuts import render, redirect
+
+def index(request):
+    return render(request, "encyclopedia/index.html", {
+        "entries": util.list_entries()
+    })
 
 def entry(request, title):
+    print(f"Requested title: {title}")
+    content = util.get_entry(title)
+    if content is None:
+        print(f"Entry not found")
+        return render(request, "encyclopedia/error.html", {
+            "message": "Entry not found."
+        })
+    return render(request, "encyclopedia/entry.html", {
+        "title": title,
+        "content": util.convert_markdown(content)
+    })
+
+def create(request):
+    if request.method == "POST":
+        title = request.POST["title"]
+        content = request.POST["content"]
+        if util.get_entry(title):
+            return render(request, "encyclopedia/error.html", {
+                "message": "Entry already exists."
+            })
+        util.save_entry(title, content)
+        return redirect("entry", title=title)
+    return render(request, "encyclopedia/create.html")
+
+def search(request):
+    q = request.GET.get("q", "")
+    entries = util.list_entries()
+
+    # Case-insensitive match for exact title
+    for entry in entries:
+        if entry.lower() == q.lower():
+            return redirect("entry", title=entry)
+
+    # Partial matches
+    results = [e for e in entries if q.lower() in e.lower()]
+
+    return render(request, "encyclopedia/search.html", {
+        "results": results,
+        "query": q
+    })
+
+       
+
+def edit(request, title):
     content = util.get_entry(title)
     if content is None:
         return render(request, "encyclopedia/error.html", {
-            "message": "Sorry, this page does not exist."
+            "message": "Entry not found."
         })
-    return render(request, "encyclopedia/entry.html", {
+
+    if request.method == "POST":
+        updated = request.POST["content"]
+        util.save_entry(title, updated)
+        return redirect("entry", title=title)
+
+    return render(request, "encyclopedia/edit.html", {
         "title": title,
         "content": content
     })
 
-def index(request):
-    entries = util.list_entries()
-    return render(request, "encyclopedia/index.html", {
-        "entries": entries
-    })
-
+import random 
 from django.shortcuts import render, redirect
 from . import util
 
-def edit(request, title):
-    if request.method == "GET":
-        content = util.get_entry(title)
-        if content is None:
-            return render(request, "encyclopedia/error.html", {
-                "message": f"The entry '{title}' does not exist."
-            })
-        return render(request, "encyclopedia/edit.html", {
-            "title": title,
-            "content": content
-        })
-
-    elif request.method == "POST":
-        new_content = request.POST.get("content")
-        util.save_entry(title, new_content)
-        return redirect("entry", title=title)
-    
-
-# Search view to handle queries
-from django.views.decorators.http import require_GET
-
-@require_GET
-def search(request):
-    query = request.GET.get("q", "")
+def random_page(request):
     entries = util.list_entries()
-
-    # Redirect to exact match (case-insensitive)
-    for entry in entries:
-        if entry.lower() == query.lower():
-            return redirect("entry", title=entry)
-
-    # Partial match results
-    results = sorted(
-        [entry for entry in entries if query.lower() in entry.lower()]
-    )
-    
-    return render(request, "encyclopedia/search.html", {
-        "query": query,
-        "results": results
-    })
-
-
-""
-""
-""
+    choices = random.sample(entries, min(len(entries), 5))
+    return render(request, "encyclopedia/random.html", {
+        "choices": choices
+    })      

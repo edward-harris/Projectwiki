@@ -15,12 +15,8 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from encyclopedia import views
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    path('', include("encyclopedia.urls")),
-    path('edit/<str:title>/', views.edit, name='edit'),
-    path('search/', views.search, name='search'),
+    path("admin/", admin.site.urls),
+    path("", include("encyclopedia.urls")),
 ]
-

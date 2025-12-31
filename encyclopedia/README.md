@@ -14,5 +14,14 @@ A Django-powered encyclopedia application where users can create, edit, search, 
 ## 🛠️ Installation & Setup
 
 Follow these steps to run the project locally:
+git clone https://github.com/edward-harris/project-wiki.git
+cd project-wiki
+pip install -r Requirements.txt
+python manage.py runserver
+
+## Screen shot of setup page
+![alt text](image-1.png)
+
+##  Credits: Based on CS50W specs, built by Edward Harris
 
 ### 1. Clone the repository

@@ -2,15 +2,26 @@ import re
 
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
+import markdown2
 
+def convert_markdown(content):
+    return markdown2.markdown(content)
+
+
+import os
 
 def list_entries():
-    """
-    Returns a list of all names of encyclopedia entries.
-    """
-    _, filenames = default_storage.listdir("entries")
-    return list(sorted(re.sub(r"\.md$", "", filename)
-                for filename in filenames if filename.endswith(".md")))
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    entries_dir = os.path.join(base_dir, "entries")
+    try:
+        filenames = os.listdir(entries_dir)
+        return sorted([
+            os.path.splitext(filename)[0]
+            for filename in filenames
+            if filename.endswith(".md")
+        ])
+    except FileNotFoundError:
+        return []
 
 
 def save_entry(title, content):
@@ -25,13 +36,13 @@ def save_entry(title, content):
     default_storage.save(filename, ContentFile(content))
 
 
+import os
+
 def get_entry(title):
-    """
-    Retrieves an encyclopedia entry by its title. If no such
-    entry exists, the function returns None.
-    """
     try:
-        f = default_storage.open(f"entries/{title}.md")
-        return f.read().decode("utf-8")
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+        entries_path = os.path.join(base_dir, "entries", f"{title}.md")
+        with open(entries_path, "r", encoding="utf-8") as f:
+            return f.read()
     except FileNotFoundError:
         return None
